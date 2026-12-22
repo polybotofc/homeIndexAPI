@@ -40,16 +40,38 @@ html,body{height:100%;overflow:hidden;padding:0;user-select:none}a{color:inherit
 #log{white-space:pre-wrap;word-break:break-word}.term form{display:flex;gap:8px}.term input{flex:1;background:none;border:0;outline:0;font:inherit;color:#7dffa8}
 iframe{flex:1;border:0;margin:0 8px 8px;border-radius:12px;background:var(--bg)}.win.drag iframe{pointer-events:none}
 .dock{position:fixed;bottom:10px;left:50%;translate:-50% 0;z-index:1000;display:flex;align-items:flex-end;gap:8px;padding:9px;border-radius:24px}
-.dock button{position:relative;transform-origin:bottom;transition:transform .15s var(--ease),margin .15s var(--ease)}.dock button.run::after{content:"";position:absolute;bottom:-7px;left:24px;width:4px;height:4px;border-radius:50%;background:var(--text)}
+.dock>*{position:relative;transform-origin:bottom;transition:transform .15s var(--ease),margin .15s var(--ease)}.dock button.run::after{content:"";position:absolute;bottom:-7px;left:24px;width:4px;height:4px;border-radius:50%;background:var(--text)}
 @media(max-width:700px){.icons{display:none}.win{left:8px!important;top:38px!important;width:calc(100vw - 16px)!important;height:calc(100vh - 130px)!important}.dock{gap:5px}.dock .ic{width:44px;height:44px}.bar .hide{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(prefers-reduced-transparency:reduce){:root{--t:.95!important}}
+.wall i:nth-child(1){background:var(--w1,#2f7bff)}.wall i:nth-child(2){background:var(--w2,#ff6f91)}.wall i:nth-child(3){background:var(--w3,#2fd6c3)}
+.dock .ic{width:var(--ds,52px);height:var(--ds,52px)}
+#web{display:none;height:100%;overflow:auto;padding:14px 24px 60px;scroll-behavior:smooth}
+[data-mode=web] #web{display:block}[data-mode=web] :is(.bar,.icons,#desk,.dock){display:none}
+#web>*{max-width:1080px;margin-inline:auto}#web header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 22px;border-radius:99px}#web header b{margin-right:auto}
+.pill{display:inline-block;padding:10px 18px;border-radius:99px;background:var(--fill);box-shadow:inset 0 1px 1px var(--rim);font-weight:600}.pill.main{background:var(--accent);color:#fff}
+.hero{text-align:center;padding:100px 0 70px}.hero h1{font-size:clamp(40px,7vw,76px);line-height:1.05;letter-spacing:-.04em;margin-bottom:18px}.hero p{color:var(--dim);margin-bottom:26px}
+#web .grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}#web .grid article{padding:26px}#web .grid p{font-size:14px}
+dialog{position:fixed;margin:auto;border:0;padding:26px;width:min(520px,94vw);max-height:90vh;overflow:auto;color:var(--text)}dialog[open],#splash{animation:pop .5s var(--ease)}dialog::backdrop{background:#05081466;backdrop-filter:blur(6px)}@keyframes pop{from{opacity:0;transform:scale(.95)}}
+fieldset{border:0;margin-top:16px}legend{font-weight:600;margin-bottom:8px}.opts{display:flex;gap:8px;flex-wrap:wrap}.opts button{flex:1;padding:10px;border-radius:14px;background:var(--fill)}.opts button[aria-pressed=true]{background:var(--accent);color:#fff}
+.opts .sw{flex:none;width:34px;height:34px;border-radius:50%}.sw[aria-pressed=true]{outline:3px solid var(--text);outline-offset:2px}
+dialog input[type=range]{width:100%;accent-color:var(--accent)}
+#splash{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;text-align:center;padding:24px;background:var(--bg);transition:opacity .6s,visibility .6s}#splash h1{font-size:clamp(34px,6vw,68px);letter-spacing:-.04em;line-height:1.1}#splash.off{opacity:0;visibility:hidden}
 </style>
 </head>
 <body>
+<div id="splash"><h1>Bring your ideas<br>to the API</h1></div>
 <div class="wall"><i></i><i></i><i></i></div>
-<header class="bar glass"><b>Hikaru</b><button data-open="about">Tentang</button><button data-open="fitur">Fitur</button><button data-open="console">Docs</button><button class="hide" id="theme">Ganti tema</button><div class="sp"></div><span class="hide" id="status">Memeriksa server</span><span id="clock"></span></header>
+<header class="bar glass"><b>Hikaru</b><button data-open="about">Tentang</button><button data-open="fitur">Fitur</button><button data-open="console">Docs</button><button data-custom>Customize</button><a class="hide" href="https://api.resthikaru.my.id">Buka API</a><div class="sp"></div><span class="hide" id="status">Memeriksa server</span><span id="clock"></span></header>
 <div class="icons" id="icons"></div><div id="desk"></div><nav class="dock glass" id="dock" aria-label="Dock"></nav>
+<div id="web">
+<header class="glass"><b>Hikaru API</b><button class="pill" data-custom>Customize</button><a class="pill main" href="https://api.resthikaru.my.id">Buka API</a></header>
+<section class="hero"><h1>Bring your ideas<br>to the API</h1><p>AI, downloader media, dan alat developer. Kirim request, terima JSON.</p><a class="pill main" href="https://api.resthikaru.my.id">Coba sekarang</a></section>
+<section class="grid" id="cards"></section>
+</div>
+<dialog class="glass" id="custom" aria-label="Customize your experience"><h2>Customize your experience</h2><div id="opts"></div>
+<fieldset><legend>Transparansi kaca</legend><input type="range" id="tint" min="0.15" max="0.92" step="0.01" aria-label="Transparansi kaca"></fieldset>
+<fieldset><div class="opts"><button id="done" style="background:var(--accent);color:#fff">Simpan dan masuk</button></div></fieldset></dialog>
 <script>
 const $=s=>document.querySelector(s),API='https://api.resthikaru.my.id';
 const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -61,6 +83,7 @@ fitur:['Fitur','#22b8a8','M3 6h7l2 2h9v11H3z',.22,130,620,330,`<div class="conte
 terminal:['Terminal','#202433','M4 7l5 5-5 5M12 17h8',.34,190,560,340,`<div class="content term"><div id="log">Ketik help untuk daftar perintah.\n</div><form id="cmd"><span>$</span><input id="in" autocomplete="off" spellcheck="false" aria-label="Perintah"></form></div>`],
 console:['Docs','#7a5cff','M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z',.08,56,1040,600,`<iframe title="Docs Hikaru API" data-src="${API}"></iframe>`]};
 const tile=a=>`<span class="ic" style="background:linear-gradient(160deg,${a[1]}cc,${a[1]})">${icon(a[2])}</span>`;
+for(const box of ['#icons','#dock'])setTimeout(()=>$(box).insertAdjacentHTML('beforeend',`<a href="${API}" title="Buka API" aria-label="Buka API" style="display:grid;justify-items:center;gap:5px;font-size:12px;font-weight:600">${tile(['','#ff7a1a','M14 5h5v5M19 5l-8 8M19 14v5H5V5h5'])}${box==='#icons'?'API':''}</a>`));
 let z=10;
 for(const [id,a] of Object.entries(APPS)){
   const [name,,,x,y,w,h,html]=a;
@@ -91,9 +114,9 @@ document.addEventListener('pointerdown',e=>{
   bar.onpointerup=bar.onpointercancel=()=>{bar.onpointermove=null;w.classList.remove('drag')};
 });
 // pembesaran dock mengikuti kursor
-const items=[...document.querySelectorAll('.dock button')];
-$('#dock').onpointermove=e=>{if(e.pointerType!=='mouse')return;items.forEach(b=>{const r=b.getBoundingClientRect(),k=Math.max(0,1-Math.abs(e.clientX-r.left-r.width/2)/130);b.style.transform=`scale(${1+k*.45})`;b.style.margin=`0 ${k*11}px`})};
-$('#dock').onpointerleave=()=>items.forEach(b=>b.style.transform=b.style.margin='');
+const items=()=>[...$('#dock').children];
+$('#dock').onpointermove=e=>{if(e.pointerType!=='mouse')return;items().forEach(b=>{const r=b.getBoundingClientRect(),k=Math.max(0,1-Math.abs(e.clientX-r.left-r.width/2)/130);b.style.transform=`scale(${1+k*.45})`;b.style.margin=`0 ${k*11}px`})};
+$('#dock').onpointerleave=()=>items().forEach(b=>b.style.transform=b.style.margin='');
 const print=t=>{$('#log').textContent+=t+'\n';const c=$('#log').parentElement;c.scrollTop=c.scrollHeight};
 $('#cmd').onsubmit=async e=>{
   e.preventDefault();const line=$('#in').value.trim();$('#in').value='';if(!line)return;
@@ -109,9 +132,35 @@ $('#cmd').onsubmit=async e=>{
 };
 const tick=()=>$('#clock').textContent=new Date().toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 tick();setInterval(tick,10000);
-let t;try{t=localStorage.theme}catch{}
-document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
-$('#theme').onclick=()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}};
+// ---------- preferensi ----------
+const CHOICES={
+mode:['Tampilan',[['desktop','Desktop macOS'],['web','Web liquid glass']]],
+theme:['Tema',[['auto','Otomatis'],['light','Terang'],['dark','Gelap']]],
+wall:['Wallpaper',[['aurora','Aurora'],['sunset','Senja'],['forest','Hutan'],['mono','Grafit']]],
+accent:['Warna aksen',[['#0a6cff','Biru'],['#8b4dff','Ungu'],['#e83e78','Merah muda'],['#e66a00','Oranye'],['#12924f','Hijau']]],
+dock:['Ukuran dock',[['42px','Kecil'],['52px','Sedang'],['62px','Besar']]]};
+const WALLS={aurora:['#2f7bff','#ff6f91','#2fd6c3'],sunset:['#ff8a3d','#ff4d8d','#7a4dff'],forest:['#1fa86a','#b7d94c','#1d7f9e'],mono:['#7c849c','#aab1c4','#515a75']};
+const P={mode:'desktop',theme:'auto',wall:'aurora',accent:'#0a6cff',dock:'52px',tint:'0.45'};
+let saved=false;
+try{const s=JSON.parse(localStorage.prefs);Object.assign(P,s);saved=true}catch{}
+const dark=matchMedia('(prefers-color-scheme:dark)');
+function apply(){
+  const r=document.documentElement;
+  r.dataset.mode=P.mode;r.dataset.theme=P.theme==='auto'?(dark.matches?'dark':'light'):P.theme;
+  WALLS[P.wall].forEach((c,i)=>r.style.setProperty('--w'+(i+1),c));
+  r.style.setProperty('--accent',P.accent);r.style.setProperty('--ds',P.dock);r.style.setProperty('--t',P.tint);
+  $('#tint').value=P.tint;
+  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',P[b.dataset.k]===b.dataset.v));
+}
+$('#opts').innerHTML=Object.entries(CHOICES).map(([k,[title,list]])=>`<fieldset><legend>${title}</legend><div class="opts">${list.map(([v,n])=>`<button data-k="${k}" data-v="${v}" ${k==='accent'?`class="sw" style="background:${v}" aria-label="${n}" title="${n}"`:''}>${k==='accent'?'':n}</button>`).join('')}</div></fieldset>`).join('');
+$('#cards').innerHTML=feats.map(([n,d])=>`<article class="glass"><h3>${n}</h3><p>${d}</p></article>`).join('');
+$('#opts').onclick=e=>{const b=e.target.closest('[data-k]');if(b){P[b.dataset.k]=b.dataset.v;apply()}};
+$('#tint').oninput=e=>{P.tint=e.target.value;apply()};
+document.querySelectorAll('[data-custom]').forEach(b=>b.onclick=()=>$('#custom').showModal());
+$('#done').onclick=()=>$('#custom').close();
+$('#custom').onclose=()=>{try{localStorage.prefs=JSON.stringify(P)}catch{}};
+dark.onchange=apply;apply();
+setTimeout(()=>{$('#splash').classList.add('off');if(!saved)$('#custom').showModal()},1600);
 fetch(API+'/health',{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw 0;$('#status').textContent='Server aktif'}).catch(()=>$('#status').textContent='Server tidak terjangkau');
 open('about');
 </script>
